@@ -170,8 +170,8 @@ importers:
         specifier: ^1.3.0
         version: 1.3.0
       '@yapmod/types':
-        specifier: ^1.3.0
-        version: 1.3.0(solid-js@1.9.19)
+        specifier: ^1.4.0
+        version: 1.4.0(solid-js@1.9.19)
       esbuild:
         specifier: ^0.28.2
         version: 0.28.2
@@ -622,8 +622,8 @@ packages:
     resolution: {integrity: sha512-ousxp72hLowRwaOEOY2UhDaCaW6P2lZ8U3Y8xGUi3qS7l99QaKml/A7exj4ZBqQtHF3hHfKdm/UH6FLvBHrXtw==}
     hasBin: true
 
-  '@yapmod/types@1.3.0':
-    resolution: {integrity: sha512-umQb6BmpVOOwgLo8LDSs6IrHBORwOu0NnGmgDUzIL0KG0Fril9dl2WT+Ac7zR7dS472HFJ9J09r9BLCuS/IUlw==}
+  '@yapmod/types@1.4.0':
+    resolution: {integrity: sha512-H/w4eR7PFvv8k8GwVg/2oyloWn66p9fYFnWTImLXluLGluzoTdGn/gGYrQlluUlXcZZ6zeoRRW4vImNBTaZJOw==}
     peerDependencies:
       solid-js: ^1.9.18
 
@@ -1139,7 +1139,7 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
-  '@yapmod/types@1.3.0(solid-js@1.9.19)':
+  '@yapmod/types@1.4.0(solid-js@1.9.19)':
     dependencies:
       solid-js: 1.9.19
 

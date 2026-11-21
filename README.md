@@ -2,6 +2,18 @@
 
 My [personal plugin catalog](https://ilyeshdz.github.io/yapmod-plugin/) is built on [Plugin Starter](https://github.com/yapmod/plugin-starter). Each published plugin has a JavaScript download and an import URL you can paste into **Plugins → Add Plugin → Plugin URL** in Yapmod.
 
+## Import the collection
+
+On [Yapmod client 1.3.0](https://github.com/yapmod/client/releases/tag/v1.3.0) or later, open **Plugins → Add Plugin → Collection**, paste this URL and select **Add Collection**:
+
+```text
+https://raw.githubusercontent.com/ilyeshdz/yapmod-plugin/plugin-dist/index.json
+```
+
+Expand the collection to install individual plugins. Adding the collection does not install or enable them automatically; use **Refresh** to fetch updated listings. Older clients can continue using individual plugin URLs.
+
+Edit `collection.json` to change the collection name and description. The build generates `dist/index.json` in Yapmod's `schemaVersion: 1` format with relative URLs for every plugin folder, and publishes it alongside the bundles to GitHub Pages and `plugin-dist`.
+
 ## Saved Replies
 
 Saved Replies 1.0 requires [Yapmod client 1.2.0](https://github.com/yapmod/client/releases/tag/v1.2.0) or later. Paste this folder URL into **Plugins → Add Plugin → Plugin URL**, then enable it:
@@ -43,5 +55,7 @@ Use Node 24 and pnpm 12, then run `pnpm install` from the repository root.
 2. Add a `package.json` with string values for `name`, `author`, `description` and `version`.
 3. In `index.tsx`, export a default function that returns the `onLoad` and `onUnload` hooks.
 4. Run `pnpm dev <slug>` for hot reload or `pnpm build` to build the entire catalog.
+
+The SDK types target `@yapmod/types` 1.4.0. All plugins retain their existing behavior and compatibility requirements. Run `pnpm test` to verify collection generation, import URLs, metadata escaping and removal of stale build output. Set `GITHUB_REPOSITORY=ilyeshdz/yapmod-plugin` when building locally to include published import URLs in the catalog.
 
 The **Plugin catalog** workflow publishes the site and importable files after each successful build on `main`.
