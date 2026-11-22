@@ -25,6 +25,26 @@ var yapmodPlugin = (() => {
     default: () => index_default
   });
 
+  // plugins/saved-replies/composer.ts
+  function captureTarget(context) {
+    if (typeof context.insertText !== "function") {
+      throw new Error("Saved Replies 1.1 requires Yapmod client 1.3.0 or later. Update Yapmod, then reopen the tool.");
+    }
+    return context;
+  }
+  function insertIntoComposer(target, text) {
+    const result = target.insertText(text);
+    if (!result.ok) {
+      const messages = {
+        "draft-changed": "Your draft changed. Reopen Saved Replies from the message box.",
+        "stale-target": "The conversation or composer changed. Reopen Saved Replies from the message box.",
+        "max-length": "This reply would exceed the message length limit. Shorten the draft or reply first.",
+        "not-editable": "This composer cannot be edited right now. Reopen Saved Replies when it is editable."
+      };
+      throw new Error(messages[result.reason]);
+    }
+  }
+
   // plugins/saved-replies/model.ts
   var limits = {
     replies: 100,
@@ -46,51 +66,6 @@ var yapmodPlugin = (() => {
       if (replies.length === limits.replies) break;
     }
     return replies;
-  }
-  function insertReply(current, original, caret, text, maxLength) {
-    const position = current === original ? Math.max(0, Math.min(caret, current.length)) : current.length;
-    const value = current.slice(0, position) + text + current.slice(position);
-    if (maxLength >= 0 && value.length > maxLength) {
-      throw new Error("This reply would exceed the message length limit. Shorten the draft or reply first.");
-    }
-    return {
-      value,
-      caret: position + text.length
-    };
-  }
-
-  // plugins/saved-replies/composer.ts
-  function captureTarget(context) {
-    context.focus();
-    const input = document.activeElement;
-    if (!(input instanceof HTMLTextAreaElement) || !input.isConnected || !input.matches(".composer textarea, .composer-box textarea, textarea.msg-input")) {
-      throw new Error("This composer is no longer available. Open Saved Replies from the message box again.");
-    }
-    return {
-      input,
-      original: input.value,
-      caret: input.selectionEnd,
-      url: location.href
-    };
-  }
-  function insertIntoComposer(target, text) {
-    const {
-      input
-    } = target;
-    if (!input.isConnected || input.disabled || input.readOnly || location.href !== target.url) {
-      throw new Error("The conversation or composer changed. Reopen Saved Replies from the message box.");
-    }
-    const next = insertReply(input.value, target.original, target.caret, text, input.maxLength);
-    const setter = Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, "value")?.set;
-    if (!setter) throw new Error("This browser does not support inserting saved replies.");
-    setter.call(input, next.value);
-    input.dispatchEvent(new Event("input", {
-      bubbles: true
-    }));
-    input.focus({
-      preventScroll: true
-    });
-    input.setSelectionRange(next.caret, next.caret);
   }
 
   // plugins/saved-replies/storage.ts
@@ -430,7 +405,7 @@ var yapmodPlugin = (() => {
     return {
       onLoad() {
         if (typeof yapmod.composer?.registerTool !== "function") {
-          throw new Error("Saved Replies requires Yapmod client 1.2.0 or later. Update Yapmod, then enable the plugin again.");
+          throw new Error("Saved Replies 1.1 requires Yapmod client 1.3.0 or later. Update Yapmod, then enable the plugin again.");
         }
         disposed = false;
         setReplies(readReplies(yapmod.storage.savedReplies));
@@ -460,11 +435,7 @@ var yapmodPlugin = (() => {
                 }),
                 onClose: () => {
                   closePicker = void 0;
-                  if (!disposed && target.input.isConnected && location.href === target.url) {
-                    target.input.focus({
-                      preventScroll: true
-                    });
-                  }
+                  if (!disposed) target.focus();
                 }
               });
             } catch (error) {
