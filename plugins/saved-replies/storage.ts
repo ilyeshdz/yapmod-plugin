@@ -11,7 +11,7 @@ export function saveReplies(
   const hadPrevious = 'savedReplies' in api.storage;
   try {
     api.storage.savedReplies = value;
-    // Client 1.2 swallows localStorage write errors. Verify its versioned backing
+    // Client 1.3 still swallows localStorage write errors. Verify its versioned backing
     // record after using the public setter, so a quota error never looks like a save.
     const raw = storage.getItem('yapmod.plugins.data.v1');
     const persisted: unknown = raw ? JSON.parse(raw) : null;

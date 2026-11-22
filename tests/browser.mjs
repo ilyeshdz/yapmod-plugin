@@ -5,7 +5,7 @@ import { chromium } from 'playwright';
 import { build } from 'esbuild';
 
 const response = await fetch(
-  'https://github.com/yapmod/client/releases/download/v1.2.0/yapmod-client.js',
+  'https://github.com/yapmod/client/releases/download/v1.3.0/yapmod-client.js',
 );
 if (!response.ok) throw new Error(`Client bundle: HTTP ${response.status}`);
 const client = await response.text();
@@ -79,8 +79,8 @@ try {
 
   const a = page.getByRole('textbox', { name: 'Composer A', exact: true });
   const b = page.getByRole('textbox', { name: 'Composer B', exact: true });
-  await a.fill('Hello !');
-  await a.evaluate((input) => input.setSelectionRange(6, 6));
+  await a.fill('Hello stranger!');
+  await a.evaluate((input) => input.setSelectionRange(6, 14));
   await b.fill('Other draft');
   await tool().nth(0).click();
   await page.getByRole('button', { name: 'Insert Welcome', exact: true }).press('Enter');
@@ -96,9 +96,9 @@ try {
   await page.evaluate(() => globalThis.setDraftA('Changed: '));
   await page.waitForFunction(() => document.querySelector('#draft-A').textContent === 'Changed: ');
   await page.getByRole('button', { name: 'Insert Welcome', exact: true }).click();
-  await page.waitForFunction(
-    () => document.querySelector('#draft-A').textContent === 'Changed: dear friend',
-  );
+  await page.getByText(/Your draft changed/).waitFor();
+  assert.equal(await a.inputValue(), 'Changed: ');
+  await page.keyboard.press('Escape');
 
   // The host modal's close button participates in keyboard focus wrapping.
   await tool().nth(0).click();
@@ -178,7 +178,7 @@ try {
   await page.getByText(/No saved replies yet/).waitFor();
   assert.deepEqual(errors, []);
   console.log(
-    'Client 1.2.0 + React integration passed: CRUD, persistence, insertion, draft isolation, quota failure, cleanup, no sends.',
+    'Client 1.3.0 + React integration passed: CRUD, persistence, insertion, draft isolation, quota failure, cleanup, no sends.',
   );
 } finally {
   await browser.close();

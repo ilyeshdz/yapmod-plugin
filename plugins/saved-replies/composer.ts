@@ -1,44 +1,23 @@
 import type { ComposerToolContext } from '@yapmod/types';
-import { insertReply } from './model.ts';
 
-export interface Target {
-  input: HTMLTextAreaElement;
-  original: string;
-  caret: number;
-  url: string;
-}
+export type Target = Pick<ComposerToolContext, 'insertText' | 'focus'>;
 
 export function captureTarget(context: ComposerToolContext): Target {
-  // focus() identifies the exact SDK-selected composer, including overflow tools.
-  // Never guess with document.querySelector when more than one composer exists.
-  context.focus();
-  const input = document.activeElement;
-  if (
-    !(input instanceof HTMLTextAreaElement) ||
-    !input.isConnected ||
-    !input.matches('.composer textarea, .composer-box textarea, textarea.msg-input')
-  ) {
-    throw new Error(
-      'This composer is no longer available. Open Saved Replies from the message box again.',
-    );
+  if (typeof context.insertText !== 'function') {
+    throw new Error('Saved Replies 1.1 requires Yapmod client 1.3.0 or later. Update Yapmod, then reopen the tool.');
   }
-  return { input, original: input.value, caret: input.selectionEnd, url: location.href };
+  return context;
 }
 
 export function insertIntoComposer(target: Target, text: string) {
-  const { input } = target;
-  if (!input.isConnected || input.disabled || input.readOnly || location.href !== target.url) {
-    throw new Error(
-      'The conversation or composer changed. Reopen Saved Replies from the message box.',
-    );
+  const result = target.insertText(text);
+  if (!result.ok) {
+    const messages = {
+      'draft-changed': 'Your draft changed. Reopen Saved Replies from the message box.',
+      'stale-target': 'The conversation or composer changed. Reopen Saved Replies from the message box.',
+      'max-length': 'This reply would exceed the message length limit. Shorten the draft or reply first.',
+      'not-editable': 'This composer cannot be edited right now. Reopen Saved Replies when it is editable.',
+    };
+    throw new Error(messages[result.reason]);
   }
-  const next = insertReply(input.value, target.original, target.caret, text, input.maxLength);
-  // The native setter bypasses React's value tracker; a bubbling input event lets
-  // React accept the edit. Assigning input.value alone would leave its draft stale.
-  const setter = Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, 'value')?.set;
-  if (!setter) throw new Error('This browser does not support inserting saved replies.');
-  setter.call(input, next.value);
-  input.dispatchEvent(new Event('input', { bubbles: true }));
-  input.focus({ preventScroll: true });
-  input.setSelectionRange(next.caret, next.caret);
 }

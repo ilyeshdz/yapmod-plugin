@@ -288,7 +288,7 @@ export default function () {
     onLoad() {
       if (typeof yapmod.composer?.registerTool !== 'function') {
         throw new Error(
-          'Saved Replies requires Yapmod client 1.2.0 or later. Update Yapmod, then enable the plugin again.',
+          'Saved Replies 1.1 requires Yapmod client 1.3.0 or later. Update Yapmod, then enable the plugin again.',
         );
       }
       disposed = false;
@@ -316,9 +316,7 @@ export default function () {
               content: (close) => <RepliesPanel target={target} close={close} />,
               onClose: () => {
                 closePicker = undefined;
-                if (!disposed && target.input.isConnected && location.href === target.url) {
-                  target.input.focus({ preventScroll: true });
-                }
+                if (!disposed) target.focus();
               },
             });
           } catch (error) {

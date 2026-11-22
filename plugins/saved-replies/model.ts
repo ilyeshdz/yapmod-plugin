@@ -40,22 +40,3 @@ export function readReplies(value: unknown): Reply[] {
   }
   return replies;
 }
-
-export function insertReply(
-  current: string,
-  original: string,
-  caret: number,
-  text: string,
-  maxLength: number,
-) {
-  // If the host changed the draft while the picker was open, keep that change and append.
-  const position =
-    current === original ? Math.max(0, Math.min(caret, current.length)) : current.length;
-  const value = current.slice(0, position) + text + current.slice(position);
-  if (maxLength >= 0 && value.length > maxLength) {
-    throw new Error(
-      'This reply would exceed the message length limit. Shorten the draft or reply first.',
-    );
-  }
-  return { value, caret: position + text.length };
-}

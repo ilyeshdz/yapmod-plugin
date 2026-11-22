@@ -16,7 +16,7 @@ Edit `collection.json` to change the collection name and description. The build 
 
 ## Saved Replies
 
-Saved Replies 1.0 requires [Yapmod client 1.2.0](https://github.com/yapmod/client/releases/tag/v1.2.0) or later. Paste this folder URL into **Plugins → Add Plugin → Plugin URL**, then enable it:
+Saved Replies 1.1 requires [Yapmod client 1.3.0](https://github.com/yapmod/client/releases/tag/v1.3.0) or later. Paste this folder URL into **Plugins → Add Plugin → Plugin URL**, then enable it:
 
 ```text
 https://raw.githubusercontent.com/ilyeshdz/yapmod-plugin/plugin-dist/saved-replies/
@@ -24,13 +24,15 @@ https://raw.githubusercontent.com/ilyeshdz/yapmod-plugin/plugin-dist/saved-repli
 
 Open **Saved Replies** from the message composer toolbar (or **Composer tools** on narrow layouts). Use **New reply** to save a title and message. Select a reply to insert its text into the draft, then review and send the message yourself. Edit and delete replies in the same picker or the plugin's settings.
 
-Replies are saved in this browser using Yapmod's per-plugin storage. Insertion keeps the existing draft, inserts after any selected text, and refuses to exceed the composer's character limit. If the draft changes while the picker is open, it appends instead. If the composer disappears or the conversation URL changes, reopen the picker in the intended conversation. Nothing is sent automatically.
+Replies are saved in this browser using Yapmod's per-plugin storage. Insertion keeps the existing draft, replaces the captured selection, and refuses to exceed the composer's character limit. If the draft changes while the picker is open, insertion is refused; reopen the tool to capture the updated draft. If the composer disappears or the conversation URL changes, reopen the picker in the intended conversation. Nothing is sent automatically.
 
-Client 1.2.0 does not expose a text-insertion method or persistence results. A small compatibility adapter focuses the exact SDK-selected textarea and dispatches a native input event for React. Saving uses the public storage setter and verifies the client's versioned backing record to detect swallowed quota errors. These adapters should be rechecked when the client changes those internals. Public composer insertion is tracked in [client issue #97](https://github.com/yapmod/client/issues/97).
+Insertion and focus use the public `ComposerToolContext.insertText()` and `focus()` APIs, including guards for navigation, stale composers, read-only inputs and changed drafts. No textarea lookup or React event adapter is needed. Saving still uses the public storage setter and verifies the client's versioned backing record because client 1.3.0 does not report persistence failures.
+
+See the [composer tool documentation](https://github.com/yapmod/client/blob/v1.3.0/apps/docs/content/docs/development/composer-tools.mdx). Character Counter already uses the recommended `registerStatus` API. Quick Reply still uses native message buttons because the current API does not expose reply/edit actions or double-click registration.
 
 ### Validation
 
-`pnpm build` runs typechecking and focused storage/insertion tests before building the catalog. For the React integration checks against the published client 1.2.0 bundle:
+`pnpm build` runs typechecking and focused storage/insertion tests before building the catalog. For the React integration checks against the published client 1.3.0 bundle:
 
 ```bash
 pnpm exec playwright install chromium
